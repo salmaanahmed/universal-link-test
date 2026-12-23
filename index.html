@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Universal Link tap test</title></head>
+<body style="font-family: -apple-system, sans-serif; font-size: 20px; padding: 24px; line-height: 2;">
+  <h2>Universal Link tap test (not ecobee.com)</h2>
+  <p>This page is hosted off ecobee.com on purpose, to test whether a direct <b>tap</b> on a link to
+  <code>www.ecobee.com/app-login</code> opens the ecobee app, independent of any server-side redirect.</p>
+
+  <p><a href="https://www.ecobee.com/app-login?code=TEST123&state=alexa">
+    Test 1: oAuthCodeExchange shape (code + state)
+  </a></p>
+
+  <p><a href="https://www.ecobee.com/app-login?client_id=TESTCLIENT&scope=testscope&state=TESTSTATE&redirect_uri=https%3A%2F%2Fwww.amazon.com%2Ftest">
+    Test 2: oAuthAppToApp shape (client_id + scope + state + redirect_uri, matches the Alexa console config)
+  </a></p>
+
+  <p>If a tap opens the ecobee app, check the device console for a matching <code>==&gt;</code> debug log line.</p>
+</body>
+</html>
