@@ -1,22 +1,130 @@
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Universal Link tap test</title></head>
-<body style="font-family: -apple-system, sans-serif; font-size: 20px; padding: 24px; line-height: 2;">
-  <h2>Universal Link tap test (not ecobee.com)</h2>
-  <p>This page is hosted off ecobee.com on purpose, to test whether a direct <b>tap</b> on a link to
-  <code>www.ecobee.com/app-login</code> opens the ecobee app, independent of any server-side redirect.</p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexa account linking — redirect_uri bug</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f4f5f7;
+    color: #1c1e21;
+    margin: 0;
+    padding: 32px 20px 60px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    max-width: 480px;
+    width: 100%;
+  }
+  h1 {
+    font-size: 22px;
+    line-height: 1.3;
+    margin: 0 0 8px;
+  }
+  .lede {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+  .lede code {
+    background: #e8e9ec;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .step {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .step h2 {
+    font-size: 16px;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 100px;
+  }
+  .badge.broken { background: #fde7e7; color: #c0271d; }
+  .badge.fixed { background: #e3f6e8; color: #1a7d3a; }
+  .step p {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+    margin: 0 0 16px;
+  }
+  .btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 14px 16px;
+    border-radius: 10px;
+    color: #fff;
+  }
+  .btn.broken { background: #c0271d; }
+  .btn.fixed { background: #1a7d3a; }
+  .note {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.5;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Alexa account linking: stuck on a blank page in Chrome / Firefox</h1>
+  <p class="lede">
+    Tap each button below on your phone (try it with Safari, Chrome, and Firefox set as your default browser).
+    Both buttons open the <b>real</b> Alexa account-linking consent screen for the ecobee skill — same client,
+    same scopes — the <b>only</b> difference between them is one query parameter: <code>redirect_uri</code>.
+  </p>
 
-  <p><a href="https://www.ecobee.com/app-login?code=TEST123&state=alexaOAuth">
-    Test 1: oAuthCodeExchange shape (code + state)
-  </a></p>
+  <div class="step">
+    <h2>What we have today <span class="badge broken">broken</span></h2>
+    <p>
+      <code>redirect_uri=https://ecobee.com/app-login</code> (no <code>www.</code>) — this is exactly what
+      <code>AlexaIntegrationQuery.appUri</code>/<code>fallbackUri</code> return today. On Safari it happens to
+      work. On Chrome/Firefox, tapping "Allow" strands you on an empty browser tab — the app never reopens.
+    </p>
+    <a class="btn broken" href="https://alexa.amazon.com/spa/skill-account-linking-consent?fragment=skill-account-linking-consent&client_id=amzn1.application-oa2-client.3e67a9859f0b4c01b01f3f2ec22038b1&scope=alexa%3A%3Askills%3Aaccount_linking&skill_stage=live&response_type=code&redirect_uri=https%3A%2F%2Fecobee.com%2Fapp-login&state=alexaOAuth">
+      Test today's behavior
+    </a>
+  </div>
 
-  <p><a href="https://www.ecobee.com/app-login?client_id=TESTCLIENT&scope=testscope&state=TESTSTATE&redirect_uri=https%3A%2F%2Fwww.amazon.com%2Ftest">
-    Test 2: oAuthAppToApp shape (client_id + scope + state + redirect_uri, matches the Alexa console config)
-  </a></p>
+  <div class="step">
+    <h2>What we should have <span class="badge fixed">fixed</span></h2>
+    <p>
+      <code>redirect_uri=https://www.ecobee.com/app-login</code> (with <code>www.</code>) — the exact, already
+      registered Universal Link path, same one our app and AASA file expect. With this one change, the ecobee
+      app reopens directly, with zero browser flash, on Safari, Chrome, and Firefox alike.
+    </p>
+    <a class="btn fixed" href="https://alexa.amazon.com/spa/skill-account-linking-consent?fragment=skill-account-linking-consent&client_id=amzn1.application-oa2-client.3e67a9859f0b4c01b01f3f2ec22038b1&scope=alexa%3A%3Askills%3Aaccount_linking&skill_stage=live&response_type=code&redirect_uri=https%3A%2F%2Fwww.ecobee.com%2Fapp-login&state=alexaOAuth">
+      Test the fix
+    </a>
+  </div>
 
-  <p>If a tap opens the ecobee app, check the device console for a matching <code>==&gt;</code> debug log line.</p>
-  <p><a href="https://alexa.amazon.com/spa/skill-account-linking-consent?fragment=skill-account-linking-consent&client_id=amzn1.application-oa2-client.3e67a9859f0b4c01b01f3f2ec22038b1&scope=alexa%3A%3Askills%3Aaccount_linking&skill_stage=live&response_type=code&redirect_uri=https%3A%2F%2Fwww.ecobee.com%2Fapp-login&state=alexaOAuth">
-    Test 3: real Alexa consent flow, redirect_uri corrected to include www. (uses real client_id - tapping Allow actually attempts linking)
-  </a></p>
+  <p class="note">
+    You don't need to finish linking your own account to see the difference — you'll know within a second or
+    two of tapping "Allow" whether control returns to the ecobee app or you're left looking at a browser tab.
+    Fix needed in whatever service resolves <code>AlexaIntegrationQuery.appUri</code>/<code>fallbackUri</code>
+    (<code>federated-api.prod.federated-graph.generacapis.com/graphql</code>) — see IOS-20243.
+  </p>
+</div>
 </body>
 </html>
